@@ -1,88 +1,78 @@
 import { StyleSheet } from 'react-native';
+import { couleurs, commun } from '../theme';
 
 export default StyleSheet.create({
-  // ---------- Écran ----------
-  ecran: { flex: 1, backgroundColor: '#F3F4F6' },
-  centre: { justifyContent: 'center', alignItems: 'center' },
-
-  // ---------- En-tête fixe ----------
-  fixe: {
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 8,
-  },
-  ligneTitre: {
+  liste: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 14 },
+  hero: {
+    minHeight: 142,
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    borderRadius: 23,
+    backgroundColor: couleurs.encre,
+    overflow: 'hidden',
   },
-  titre: { fontSize: 26, fontWeight: '700', color: '#111827' },
-  sousTitre: { fontSize: 13, color: '#6B7280', marginTop: 2 },
-  lienDeconnexion: { color: '#DC2626', fontSize: 14, fontWeight: '600' },
-  bonjour: { fontSize: 14, color: '#374151', marginTop: 6 },
-
-  // ---------- Recherche ----------
-  champRecherche: {
+  heroContenu: { width: '57%', padding: 17, justifyContent: 'center', alignItems: 'flex-start' },
+  heroTitre: { ...commun.titre, color: couleurs.surface, fontSize: 28, letterSpacing: -0.75 },
+  heroImage: { position: 'absolute', top: 0, bottom: 0, right: 0, width: '43%', height: '100%' },
+  deconnexion: {
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 3,
+    maxWidth: '100%',
+  },
+  deconnexionTexte: { flexShrink: 1, color: couleurs.corail, fontSize: 12, fontWeight: '700' },
+  recherche: {
+    flexDirection: 'row',
+    minHeight: 51,
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: couleurs.surface,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 16,
-    backgroundColor: '#F9FAFB',
+    borderColor: couleurs.bordure,
+    borderRadius: 14,
+    marginTop: 15,
+    paddingHorizontal: 13,
   },
-
-  // ---------- Catégories (puces) ----------
-  listePuces: { flexGrow: 0, backgroundColor: '#FFFFFF' },
-  puces: { paddingHorizontal: 12, paddingVertical: 10 },
+  champ: { flex: 1, minHeight: 47, color: couleurs.encre, fontSize: 16 },
+  effacer: { minWidth: 38, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  categories: { gap: 7, paddingVertical: 11 },
   puce: {
+    minHeight: 44,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: '#E5E7EB',
-    marginRight: 8,
+    justifyContent: 'center',
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: couleurs.bordure,
+    backgroundColor: couleurs.surface,
   },
-  puceActive: { backgroundColor: '#2563EB' },
-  puceTexte: { fontSize: 14, color: '#374151', fontWeight: '600' },
-  puceTexteActive: { color: '#FFFFFF' },
-
-  // ---------- Liste ----------
-  liste: { padding: 12 },
-  separateur: { height: 12 },
-  entete: { marginBottom: 12 },
-  vide: { textAlign: 'center', color: '#6B7280', marginTop: 40, fontSize: 16 },
-  pied: { paddingVertical: 16 },
-
-  // ---------- Carte produit ----------
-  carte: {
+  puceActive: { backgroundColor: couleurs.encre, borderColor: couleurs.encre },
+  puceTexte: { color: couleurs.encre, fontSize: 13, fontWeight: '700' },
+  puceTexteActive: { color: couleurs.surface },
+  entete: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
-    elevation: 2,
-  },
-  nom: { fontSize: 16, fontWeight: 'bold', color: '#111827' },
-  categorie: { fontSize: 13, color: '#6B7280', marginTop: 2 },
-  prix: { fontSize: 16, fontWeight: 'bold', color: '#2563EB', marginTop: 4 },
-  stock: { fontSize: 13, color: '#16A34A', marginTop: 4 },
-  rupture: { color: '#DC2626', fontWeight: 'bold' },
-
-  // ---------- Boutons ----------
-  bouton: {
-    backgroundColor: '#2563EB',
-    borderRadius: 10,
-    paddingVertical: 12,
-    paddingHorizontal: 20,
+    flexWrap: 'wrap',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    columnGap: 10,
+    rowGap: 8,
+    marginTop: 3,
+    marginBottom: 13,
   },
-  boutonAjout: { backgroundColor: '#16A34A' },
-  boutonPresse: { opacity: 0.7 },
-  boutonTexte: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
-
-  // ---------- Erreur ----------
-  messageErreur: {
-    color: '#DC2626',
-    fontSize: 16,
-    marginBottom: 16,
-    textAlign: 'center',
+  titre: { ...commun.titre, fontSize: 29, letterSpacing: -0.8 },
+  compteur: { color: couleurs.texteSecondaire, fontSize: 13, marginTop: 3 },
+  ajouter: {
+    minHeight: 44,
+    borderRadius: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    paddingHorizontal: 10,
+    backgroundColor: couleurs.corailPale,
   },
+  rangee: { justifyContent: 'space-between' },
+  demiCarte: { width: '48.5%', marginBottom: 12 },
+  cartePleine: { width: '100%', marginBottom: 12 },
+  pied: { padding: 13 },
 });

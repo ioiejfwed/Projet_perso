@@ -1,7 +1,10 @@
-import { View, Text, Image, Pressable, Alert, StyleSheet } from 'react-native';
+import { View, Text, Pressable, Alert, StyleSheet } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { usePanier } from '../context/PanierContext';
 import { formaterPrix } from '../utils/formatage';
 import { imagePour } from '../database/images';
+import { couleurs, commun } from '../theme';
+import PhotoProduit from './PhotoProduit';
 
 export default function CarteProduit({ produit }) {
   const { ajouter, quantiteDe } = usePanier();
@@ -23,34 +26,38 @@ export default function CarteProduit({ produit }) {
 
   return (
     <View style={styles.carte}>
-      <Image source={{ uri: image }} style={styles.image} resizeMode="cover" />
+      <PhotoProduit image={image} style={styles.image} />
 
       <View style={styles.infos}>
-        <Text style={styles.nom}>{produit.nom}</Text>
         <Text style={styles.categorie}>{produit.categorie}</Text>
-        <Text style={styles.prix}>{formaterPrix(produit.prix)}</Text>
-
+        <Text style={styles.nom}>{produit.nom}</Text>
         <Text style={[styles.stock, rupture && styles.rupture]}>
-          {rupture ? 'En rupture' : `Stock : ${produit.stock}`}
+          {rupture ? 'En rupture' : 'En stock : ' + produit.stock}
         </Text>
 
         {quantitePanier > 0 && (
-          <Text style={styles.dansPanier}>Dans le panier : {quantitePanier}</Text>
+          <Text style={styles.quantite} accessibilityLiveRegion="polite">
+            Dans le panier : {quantitePanier}
+          </Text>
         )}
 
-        <Pressable
-          onPress={ajouterAuPanier}
-          disabled={rupture}
-          style={({ pressed }) => [
-            styles.bouton,
-            rupture && styles.boutonDesactive,
-            pressed && !rupture && styles.boutonPresse,
-          ]}
-        >
-          <Text style={styles.boutonTexte}>
-            {rupture ? 'Indisponible' : 'Ajouter au panier'}
-          </Text>
-        </Pressable>
+        <View style={styles.bas}>
+          <Text style={styles.prix}>{formaterPrix(produit.prix)}</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={rupture ? produit.nom + ' indisponible' : 'Ajouter ' + produit.nom + ' au panier'}
+            accessibilityState={{ disabled: rupture }}
+            onPress={ajouterAuPanier}
+            disabled={rupture}
+            style={({ pressed }) => [
+              styles.bouton,
+              rupture && styles.boutonDesactive,
+              pressed && commun.pression,
+            ]}
+          >
+            <Ionicons name={rupture ? 'remove' : 'add'} size={23} color={couleurs.encre} />
+          </Pressable>
+        </View>
       </View>
     </View>
   );
@@ -58,35 +65,29 @@ export default function CarteProduit({ produit }) {
 
 const styles = StyleSheet.create({
   carte: {
-    flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
-    padding: 12,
-    borderRadius: 12,
-    elevation: 2,
+    flex: 1,
+    overflow: 'hidden',
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: couleurs.bordure,
+    backgroundColor: couleurs.surface,
   },
-  image: {
-    width: 100,
-    height: 100,
-    borderRadius: 10,
-    marginRight: 12,
-    backgroundColor: '#E5E7EB',
-  },
-  infos: { flex: 1, justifyContent: 'center' },
-  nom: { fontSize: 16, fontWeight: 'bold', color: '#111827' },
-  categorie: { fontSize: 13, color: '#6B7280', marginTop: 2 },
-  prix: { fontSize: 16, fontWeight: 'bold', color: '#2563EB', marginTop: 4 },
-  stock: { fontSize: 13, color: '#16A34A', marginTop: 4 },
-  rupture: { color: '#DC2626', fontWeight: 'bold' },
-  dansPanier: { color: '#2563EB', fontWeight: 'bold', marginTop: 4 },
+  image: { width: '100%', maxHeight: 216, aspectRatio: 1.52 },
+  infos: { flex: 1, padding: 11 },
+  nom: { color: couleurs.encre, fontSize: 16, fontWeight: '700', marginTop: 3 },
+  categorie: { color: couleurs.texteSecondaire, fontSize: 12, fontWeight: '600' },
+  stock: { color: couleurs.succes, fontSize: 12, marginTop: 5 },
+  rupture: { color: couleurs.danger },
+  quantite: { color: couleurs.texteSecondaire, fontSize: 12, marginTop: 4 },
+  bas: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', columnGap: 5, marginTop: 6 },
+  prix: { color: couleurs.encre, fontSize: 17, fontWeight: '800', paddingVertical: 10 },
   bouton: {
-    backgroundColor: '#2563EB',
-    paddingVertical: 9,
-    paddingHorizontal: 12,
-    borderRadius: 8,
-    marginTop: 8,
-    alignSelf: 'flex-start',
+    width: 44,
+    height: 44,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: couleurs.corail,
   },
-  boutonDesactive: { backgroundColor: '#9CA3AF' },
-  boutonPresse: { opacity: 0.7 },
-  boutonTexte: { color: '#FFFFFF', fontWeight: 'bold' },
+  boutonDesactive: { backgroundColor: couleurs.lavande, opacity: 0.6 },
 });

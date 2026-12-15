@@ -1,176 +1,55 @@
 import { StyleSheet } from 'react-native';
+import { couleurs, commun } from '../theme';
 
 export default StyleSheet.create({
-  ecran: {
-    flex: 1,
-    backgroundColor: '#F3F4F6',
-  },
-
-  // ---------- En-tête ----------
-  entete: {
-    padding: 16,
-    backgroundColor: '#FFFFFF',
-  },
-  retour: {
-    color: '#2563EB',
-    fontSize: 16,
-    marginBottom: 10,
-  },
-  titre: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#111827',
-  },
-  nombre: {
-    color: '#6B7280',
-    marginTop: 5,
-  },
-
-  // ---------- Liste des articles ----------
-  liste: {
-    padding: 12,
-  },
+  ecranContenu: { flex: 1 },
+  entete: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 8 },
+  retour: { minHeight: 44, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 7 },
+  retourTexte: { color: couleurs.encre, fontSize: 14, fontWeight: '700' },
+  titre: { ...commun.titre, letterSpacing: -1.15 },
+  ligneEntete: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 7 },
+  nombre: { color: couleurs.texteSecondaire, marginTop: 4, fontSize: 14 },
+  vider: { minHeight: 44, justifyContent: 'center' },
+  viderTexte: { color: couleurs.danger, fontWeight: '700', fontSize: 13 },
+  liste: { paddingHorizontal: 20, paddingBottom: 12 },
+  listeVide: { flexGrow: 1, justifyContent: 'center' },
   carte: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
-    padding: 12,
-    borderRadius: 12,
-    marginBottom: 12,
-    elevation: 2,
+    alignItems: 'flex-start',
+    gap: 11,
+    padding: 10,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: couleurs.bordure,
+    marginBottom: 10,
+    backgroundColor: couleurs.surface,
   },
-  image: {
-    width: 100,
-    height: 110,
-    borderRadius: 10,
-    backgroundColor: '#E5E7EB',
-  },
-  informations: {
-    flex: 1,
-    marginLeft: 12,
-    justifyContent: 'center',
-  },
-  nom: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#111827',
-  },
-  prix: {
-    fontSize: 16,
-    color: '#2563EB',
-    fontWeight: 'bold',
-    marginTop: 5,
-  },
-  sousTotal: {
-    fontSize: 13,
-    color: '#6B7280',
-    marginTop: 4,
-  },
-
-  // ---------- Boutons − / + / Supprimer ----------
+  image: { width: '26%', maxWidth: 92, aspectRatio: 0.9, borderRadius: 12 },
+  informations: { flex: 1 },
+  ligneArticle: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
+  libelle: { flex: 1, paddingTop: 5 },
+  nom: { color: couleurs.encre, fontSize: 16, fontWeight: '700' },
+  prix: { color: couleurs.texteSecondaire, fontSize: 13, marginTop: 3 },
+  sousTotal: { color: couleurs.encre, fontSize: 16, fontWeight: '800' },
   commandes: {
     flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 10,
     flexWrap: 'wrap',
-  },
-  boutonQuantite: {
-    backgroundColor: '#E5E7EB',
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  texteQuantite: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#111827',
-  },
-  quantite: {
-    marginHorizontal: 12,
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
-  boutonSupprimer: {
-    marginLeft: 12,
-  },
-  texteSupprimer: {
-    color: '#DC2626',
-    fontSize: 13,
-  },
-
-  // ---------- Résumé (total + boutons du bas) ----------
-  resume: {
-    backgroundColor: '#FFFFFF',
-    padding: 16,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-  },
-  ligneTotal: {
-    flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 16,
+    gap: 6,
+    marginTop: 7,
   },
-  labelTotal: {
-    fontSize: 17,
-    fontWeight: 'bold',
-    color: '#111827',
-  },
-  total: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    color: '#16A34A',
-  },
-  boutonValider: {
-    backgroundColor: '#16A34A',
-    padding: 15,
-    borderRadius: 10,
+  controleQuantite: {
+    flexDirection: 'row',
     alignItems: 'center',
+    borderRadius: 12,
+    backgroundColor: couleurs.lavande,
   },
-  texteValider: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
-  boutonVider: {
-    padding: 12,
-    alignItems: 'center',
-    marginTop: 5,
-  },
-  texteVider: {
-    color: '#DC2626',
-  },
-
-  // ---------- Panier vide ----------
-  vide: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 25,
-  },
-  emoji: {
-    fontSize: 60,
-  },
-  messageVide: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    marginTop: 15,
-    color: '#111827',
-  },
-  description: {
-    textAlign: 'center',
-    color: '#6B7280',
-    marginTop: 8,
-  },
-  boutonRetour: {
-    backgroundColor: '#2563EB',
-    padding: 14,
-    borderRadius: 10,
-    marginTop: 20,
-  },
-  texteBoutonRetour: {
-    color: '#FFFFFF',
-    fontWeight: 'bold',
-  },
+  boutonQuantite: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  quantite: { color: couleurs.encre, minWidth: 13, textAlign: 'center', fontWeight: '700' },
+  supprimer: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  resume: { backgroundColor: couleurs.encre, padding: 16, marginHorizontal: 20, marginBottom: 10, borderRadius: 21 },
+  ligneTotal: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 6, marginBottom: 12 },
+  labelTotal: { color: couleurs.surface, fontSize: 15, fontWeight: '600' },
+  total: { color: couleurs.surface, fontSize: 24, fontWeight: '800' },
 });

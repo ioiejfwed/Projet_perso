@@ -1,183 +1,136 @@
 import { useState } from 'react';
-import { View, Text, Pressable, Modal, StyleSheet } from 'react-native';
+import { View, Text, Pressable, Modal, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Bouton } from '../components/Interface';
 import { useAuth } from '../context/AuthContext';
 import { usePanier } from '../context/PanierContext';
+import { couleurs, commun } from '../theme';
 
-// Écran Profil : affiche les informations de l'utilisateur connecté.
-// Aucune prop : tout vient des Contexts.
-//   - utilisateur : { id, nom, prenom, email } (AuthContext)
-//   - seDeconnecter : remet utilisateur à null (AuthContext)
-//   - vider : vide le panier (PanierContext)
 export const ProfilScreen = () => {
   const { utilisateur, seDeconnecter } = useAuth();
   const { vider } = usePanier();
-
-  // true : la fenêtre modale est affichée, false : elle est cachée
   const [modalVisible, setModalVisible] = useState(false);
+  const fermer = () => setModalVisible(false);
 
-  // Initiales pour l'avatar (ex. "Marie Dupont" -> "MD")
   const initiales = utilisateur
-    ? `${utilisateur.prenom?.[0] ?? ''}${utilisateur.nom?.[0] ?? ''}`.toUpperCase()
+    ? ((utilisateur.prenom?.[0] ?? '') + (utilisateur.nom?.[0] ?? '')).toUpperCase()
     : '?';
 
   const confirmerDeconnexion = () => {
-    setModalVisible(false);
-    vider();          // le panier ne doit pas passer au prochain utilisateur
-    seDeconnecter();  // AuthContext : utilisateur = null, retour à la connexion
+    fermer();
+    vider();
+    seDeconnecter();
   };
 
-  return (
-    <SafeAreaView style={styles.safe} edges={['bottom']}>
-      <View style={styles.contenu}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarTexte}>{initiales}</Text>
-        </View>
+  const details = [
+    { libelle: 'Nom', valeur: utilisateur?.nom, icone: 'person-outline' },
+    { libelle: 'Prénom', valeur: utilisateur?.prenom, icone: 'person-outline' },
+    { libelle: 'Adresse e-mail', valeur: utilisateur?.email, icone: 'mail-outline' },
+  ];
 
-        <Text style={styles.titre}>
-          {utilisateur ? `${utilisateur.prenom} ${utilisateur.nom}` : 'Profil'}
-        </Text>
+  return (
+    <SafeAreaView style={commun.ecran} edges={['bottom', 'left', 'right']}>
+      <ScrollView contentContainerStyle={[commun.largeur, styles.contenu]}>
+        <Text accessibilityRole="header" style={styles.titre}>Mon profil</Text>
 
         {utilisateur && (
-          <View style={styles.carte}>
-            <View style={styles.ligne}>
-              <Text style={styles.label}>Nom</Text>
-              <Text style={styles.valeur}>{utilisateur.nom}</Text>
+          <>
+            <View style={styles.identite}>
+              <View style={styles.avatar}>
+                <Text style={styles.avatarTexte}>{initiales}</Text>
+              </View>
+              <Text style={styles.nom}>{utilisateur.prenom} {utilisateur.nom}</Text>
             </View>
-            <View style={styles.ligne}>
-              <Text style={styles.label}>Prénom</Text>
-              <Text style={styles.valeur}>{utilisateur.prenom}</Text>
+            <View style={styles.carte}>
+              {details.map(({ libelle, valeur, icone }, index) => (
+                <View key={libelle} style={[styles.ligne, index > 0 && styles.separateur]}>
+                  <View style={styles.icone} aria-hidden>
+                    <Ionicons name={icone} size={19} color={couleurs.encre} />
+                  </View>
+                  <View style={styles.identifiant}>
+                    <Text style={styles.label}>{libelle}</Text>
+                    <Text style={styles.valeur}>{valeur}</Text>
+                  </View>
+                </View>
+              ))}
             </View>
-            <View style={[styles.ligne, styles.derniereLigne]}>
-              <Text style={styles.label}>Email</Text>
-              <Text style={styles.valeur}>{utilisateur.email}</Text>
-            </View>
-          </View>
+          </>
         )}
 
-        {/* Le bouton ne déconnecte pas directement : il ouvre la modale */}
-        <Pressable
-          onPress={() => setModalVisible(true)}
-          style={({ pressed }) => [styles.bouton, pressed && styles.boutonPresse]}
-        >
-          <Text style={styles.boutonTexte}>Se déconnecter</Text>
-        </Pressable>
-      </View>
+        <Bouton onPress={() => setModalVisible(true)} variante="danger" icone="log-out-outline">
+          Se déconnecter
+        </Bouton>
+      </ScrollView>
 
-      {/* Fenêtre modale de confirmation */}
-      <Modal
-        visible={modalVisible}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setModalVisible(false)} // bouton retour Android
-      >
-        {/* Fond sombre : un appui en dehors de la boîte ferme la modale */}
-        <Pressable style={styles.fond} onPress={() => setModalVisible(false)}>
-          {/* Boîte centrale : le Pressable interne empêche la fermeture au toucher */}
-          <Pressable style={styles.boite} onPress={() => {}}>
-            <Text style={styles.modalTitre}>Déconnexion</Text>
-            <Text style={styles.modalTexte}>
-              Voulez-vous vraiment vous déconnecter ?
-            </Text>
-
+      <Modal visible={modalVisible} transparent animationType="fade" onRequestClose={fermer}>
+        <View style={styles.fond}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={fermer} accessible={false} />
+          <View style={styles.boite} accessibilityViewIsModal>
+            <Text accessibilityRole="header" style={styles.modalTitre}>Déconnexion</Text>
+            <Text style={styles.modalTexte}>Voulez-vous vraiment vous déconnecter ?</Text>
             <View style={styles.modalBoutons}>
-              <Pressable
-                onPress={() => setModalVisible(false)}
-                style={({ pressed }) => [
-                  styles.boutonModal,
-                  styles.boutonAnnuler,
-                  pressed && styles.boutonPresse,
-                ]}
-              >
-                <Text style={styles.annulerTexte}>Annuler</Text>
-              </Pressable>
-
-              <Pressable
-                onPress={confirmerDeconnexion}
-                style={({ pressed }) => [
-                  styles.boutonModal,
-                  styles.boutonConfirmer,
-                  pressed && styles.boutonPresse,
-                ]}
-              >
-                <Text style={styles.boutonTexte}>Confirmer</Text>
-              </Pressable>
+              <Bouton onPress={fermer} variante="secondaire" style={styles.boutonModal}>Annuler</Bouton>
+              <Bouton onPress={confirmerDeconnexion} variante="danger" style={styles.boutonModal}>Confirmer</Bouton>
             </View>
-          </Pressable>
-        </Pressable>
+          </View>
+        </View>
       </Modal>
     </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#fff' },
-  contenu: { flex: 1, alignItems: 'center', padding: 20, paddingTop: 40 },
+  contenu: { padding: 20, gap: 16 },
+  titre: { ...commun.titre, letterSpacing: -1.15 },
+  identite: {
+    padding: 20,
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: couleurs.encre,
+    borderRadius: 23,
+  },
   avatar: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    backgroundColor: '#2563EB',
+    minWidth: 64,
+    minHeight: 64,
+    padding: 10,
+    borderRadius: 21,
+    backgroundColor: couleurs.corail,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 16,
   },
-  avatarTexte: { color: '#fff', fontSize: 34, fontWeight: '700' },
-  titre: { fontSize: 24, fontWeight: '700', marginBottom: 24, textAlign: 'center' },
+  avatarTexte: { ...commun.titre, fontSize: 27 },
+  nom: { ...commun.titre, color: couleurs.surface, fontSize: 26, textAlign: 'center' },
   carte: {
-    alignSelf: 'stretch',
-    backgroundColor: '#F9FAFB',
+    backgroundColor: couleurs.surface,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    borderRadius: 10,
-    paddingHorizontal: 16,
+    borderColor: couleurs.bordure,
+    borderRadius: 19,
+    paddingHorizontal: 13,
   },
-  ligne: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderColor: '#E5E7EB',
-  },
-  derniereLigne: { borderBottomWidth: 0 },
-  label: { fontSize: 14, fontWeight: '600', color: '#6B7280' },
-  valeur: { fontSize: 16 },
-  bouton: {
-    backgroundColor: '#2563EB',
-    borderRadius: 10,
-    paddingVertical: 14,
-    paddingHorizontal: 32,
+  ligne: { flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 11 },
+  separateur: { borderTopWidth: 1, borderTopColor: couleurs.bordure },
+  icone: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: couleurs.lavande,
     alignItems: 'center',
-    marginTop: 30,
+    justifyContent: 'center',
   },
-  boutonPresse: { opacity: 0.7 },
-  boutonTexte: { color: '#fff', fontSize: 16, fontWeight: '600' },
-
-  // --- Modal ---
+  identifiant: { flex: 1 },
+  label: { fontSize: 13, fontWeight: '600', color: couleurs.texteSecondaire },
+  valeur: { fontSize: 16, color: couleurs.encre, marginTop: 2 },
   fond: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    backgroundColor: 'rgba(33,29,56,0.55)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
   },
-  boite: {
-    width: '100%',
-    maxWidth: 360,
-    backgroundColor: '#fff',
-    borderRadius: 14,
-    padding: 20,
-  },
-  modalTitre: { fontSize: 20, fontWeight: '700', marginBottom: 8, textAlign: 'center' },
-  modalTexte: { fontSize: 16, color: '#6B7280', textAlign: 'center', marginBottom: 20 },
-  modalBoutons: { flexDirection: 'row', gap: 12 },
-  boutonModal: {
-    flex: 1,
-    borderRadius: 10,
-    paddingVertical: 12,
-    alignItems: 'center',
-  },
-  boutonAnnuler: { backgroundColor: '#F3F4F6' },
-  boutonConfirmer: { backgroundColor: '#DC2626' },
-  annulerTexte: { color: '#111827', fontSize: 16, fontWeight: '600' },
+  boite: { width: '100%', maxWidth: 390, backgroundColor: couleurs.surface, borderRadius: 23, padding: 20 },
+  modalTitre: { ...commun.titre, fontSize: 26, marginBottom: 7 },
+  modalTexte: { fontSize: 15, lineHeight: 22, color: couleurs.texteSecondaire, marginBottom: 17 },
+  modalBoutons: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
+  boutonModal: { flexGrow: 1 },
 });

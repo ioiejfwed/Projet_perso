@@ -1,22 +1,27 @@
 import { useState, useEffect } from 'react';
-import {
-  View, Text, TextInput, Switch, Pressable, ScrollView,
-  KeyboardAvoidingView, Platform, Alert,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import styles from './InscriptionStyles';
+import { View, Text, Switch, Alert } from 'react-native';
+import { Bouton } from '../components/Interface';
+import { ChampCompte, FormulaireCompte } from '../components/FormulaireCompte';
 import { validerFormulaire } from '../utils/validation';
 import { insererUtilisateur } from '../database/utilisateur';
 import { initDb } from '../database/schema';
 import { useAuth } from '../context/AuthContext';
+import { couleurs } from '../theme';
+import styles from './InscriptionStyles';
 
 const FORMULAIRE_VIDE = {
   nom: '', prenom: '', email: '', telephone: '', mdp: '', confirmation: '',
 };
 
+const OPTIONS = {
+  newsletter: 'Recevoir la newsletter',
+  cgu: 'J’accepte les CGU',
+};
+
+const couleursSwitch = { false: couleurs.bordure, true: couleurs.encre };
+
 export const InscriptionScreen = ({ onAllerLogin }) => {
   const { seConnecter } = useAuth();
-
   const [form, setForm] = useState(FORMULAIRE_VIDE);
   const [newsletter, setNewsletter] = useState(false);
   const [cgu, setCgu] = useState(false);
@@ -38,16 +43,12 @@ export const InscriptionScreen = ({ onAllerLogin }) => {
     if (!valider()) return;
 
     try {
-      // 1. Créer le compte
       await insererUtilisateur({ ...form, newsletter, cgu });
-
-      // 2. Connecter directement l'utilisateur :
-      //    le Context change, DrawerNavigator affiche l'application
       const message = await seConnecter(form.email, form.mdp);
       if (message) {
         Alert.alert('Compte créé', 'Veuillez vous connecter.');
-        onAllerLogin && onAllerLogin();
       }
+      onAllerLogin?.();
     } catch (e) {
       if (String(e.message).includes('UNIQUE')) {
         setErreurs({ email: 'Cet email est déjà utilisé' });
@@ -59,119 +60,93 @@ export const InscriptionScreen = ({ onAllerLogin }) => {
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-        <ScrollView contentContainerStyle={styles.contenu} keyboardShouldPersistTaps="handled">
-          <Text style={styles.titre}>Créer un compte</Text>
+    <FormulaireCompte
+      titre="Créer un compte"
+      description="Renseignez vos coordonnées pour vous inscrire."
+      question="Déjà un compte ?"
+      lien="Se connecter"
+      onLien={onAllerLogin}
+    >
+      <ChampCompte
+        libelle="Nom"
+        erreur={erreurs.nom}
+        placeholder="Dupont"
+        autoCapitalize="words"
+        autoComplete="family-name"
+        value={form.nom}
+        onChangeText={(t) => maj('nom', t)}
+      />
+      <ChampCompte
+        libelle="Prénom"
+        erreur={erreurs.prenom}
+        placeholder="Marie"
+        autoCapitalize="words"
+        autoComplete="given-name"
+        value={form.prenom}
+        onChangeText={(t) => maj('prenom', t)}
+      />
+      <ChampCompte
+        libelle="Adresse e-mail"
+        erreur={erreurs.email}
+        placeholder="marie@exemple.fr"
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="email"
+        value={form.email}
+        onChangeText={(t) => maj('email', t)}
+      />
+      <ChampCompte
+        libelle="Téléphone (facultatif)"
+        erreur={erreurs.telephone}
+        placeholder="06 12 34 56 78"
+        keyboardType="phone-pad"
+        autoComplete="tel"
+        value={form.telephone}
+        onChangeText={(t) => maj('telephone', t)}
+      />
+      <ChampCompte
+        libelle="Mot de passe"
+        erreur={erreurs.mdp}
+        placeholder="••••••"
+        autoComplete="new-password"
+        secureTextEntry
+        value={form.mdp}
+        onChangeText={(t) => maj('mdp', t)}
+      />
+      <ChampCompte
+        libelle="Confirmer le mot de passe"
+        erreur={erreurs.confirmation}
+        placeholder="••••••"
+        autoComplete="new-password"
+        secureTextEntry
+        value={form.confirmation}
+        onChangeText={(t) => maj('confirmation', t)}
+      />
 
-          <View style={styles.groupe}>
-            <Text style={styles.label}>Nom</Text>
-            <TextInput
-              style={[styles.champ, erreurs.nom && styles.champErreur]}
-              placeholder="Dupont"
-              placeholderTextColor="#9CA3AF"
-              autoCapitalize="words"
-              value={form.nom}
-              onChangeText={(t) => maj('nom', t)}
-            />
-            {erreurs.nom && <Text style={styles.erreur}>{erreurs.nom}</Text>}
-          </View>
+      <View style={styles.ligneSwitch}>
+        <Text style={styles.libelle}>{OPTIONS.newsletter}</Text>
+        <Switch
+          accessibilityLabel={OPTIONS.newsletter}
+          value={newsletter}
+          onValueChange={setNewsletter}
+          trackColor={couleursSwitch}
+        />
+      </View>
+      <View style={styles.ligneSwitch}>
+        <Text style={styles.libelle}>{OPTIONS.cgu}</Text>
+        <Switch
+          accessibilityLabel={OPTIONS.cgu}
+          value={cgu}
+          onValueChange={setCgu}
+          trackColor={couleursSwitch}
+        />
+      </View>
+      {erreurs.cgu && <Text style={styles.erreur} accessibilityRole="alert">{erreurs.cgu}</Text>}
 
-          <View style={styles.groupe}>
-            <Text style={styles.label}>Prénom</Text>
-            <TextInput
-              style={[styles.champ, erreurs.prenom && styles.champErreur]}
-              placeholder="Marie"
-              placeholderTextColor="#9CA3AF"
-              autoCapitalize="words"
-              value={form.prenom}
-              onChangeText={(t) => maj('prenom', t)}
-            />
-            {erreurs.prenom && <Text style={styles.erreur}>{erreurs.prenom}</Text>}
-          </View>
-
-          <View style={styles.groupe}>
-            <Text style={styles.label}>Email</Text>
-            <TextInput
-              style={[styles.champ, erreurs.email && styles.champErreur]}
-              placeholder="marie@mail.com"
-              placeholderTextColor="#9CA3AF"
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
-              value={form.email}
-              onChangeText={(t) => maj('email', t)}
-            />
-            {erreurs.email && <Text style={styles.erreur}>{erreurs.email}</Text>}
-          </View>
-
-          <View style={styles.groupe}>
-            <Text style={styles.label}>Téléphone (facultatif)</Text>
-            <TextInput
-              style={[styles.champ, erreurs.telephone && styles.champErreur]}
-              placeholder="06 12 34 56 78"
-              placeholderTextColor="#9CA3AF"
-              keyboardType="phone-pad"
-              value={form.telephone}
-              onChangeText={(t) => maj('telephone', t)}
-            />
-            {erreurs.telephone && <Text style={styles.erreur}>{erreurs.telephone}</Text>}
-          </View>
-
-          <View style={styles.groupe}>
-            <Text style={styles.label}>Mot de passe</Text>
-            <TextInput
-              style={[styles.champ, erreurs.mdp && styles.champErreur]}
-              placeholder="••••••"
-              placeholderTextColor="#9CA3AF"
-              secureTextEntry
-              value={form.mdp}
-              onChangeText={(t) => maj('mdp', t)}
-            />
-            {erreurs.mdp && <Text style={styles.erreur}>{erreurs.mdp}</Text>}
-          </View>
-
-          <View style={styles.groupe}>
-            <Text style={styles.label}>Confirmer le mot de passe</Text>
-            <TextInput
-              style={[styles.champ, erreurs.confirmation && styles.champErreur]}
-              placeholder="••••••"
-              placeholderTextColor="#9CA3AF"
-              secureTextEntry
-              value={form.confirmation}
-              onChangeText={(t) => maj('confirmation', t)}
-            />
-            {erreurs.confirmation && <Text style={styles.erreur}>{erreurs.confirmation}</Text>}
-          </View>
-
-          <View style={styles.ligneSwitch}>
-            <Text style={styles.libelle}>Recevoir la newsletter</Text>
-            <Switch value={newsletter} onValueChange={setNewsletter} />
-          </View>
-
-          <View style={styles.ligneSwitch}>
-            <Text style={styles.libelle}>J'accepte les CGU</Text>
-            <Switch value={cgu} onValueChange={setCgu} />
-          </View>
-          {erreurs.cgu && <Text style={styles.erreur}>{erreurs.cgu}</Text>}
-
-          <Pressable
-            onPress={envoyer}
-            style={({ pressed }) => [styles.bouton, pressed && styles.boutonPresse]}
-          >
-            <Text style={styles.boutonTexte}>S'inscrire</Text>
-          </Pressable>
-
-          <Pressable onPress={onAllerLogin} style={{ marginTop: 16, alignItems: 'center' }}>
-            <Text style={{ color: '#2563EB', fontWeight: '600' }}>
-              Déjà inscrit ? Se connecter
-            </Text>
-          </Pressable>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+      <Bouton onPress={envoyer} variante="accent" icone="arrow-forward-outline" style={styles.soumission}>
+        S’inscrire
+      </Bouton>
+    </FormulaireCompte>
   );
 };
